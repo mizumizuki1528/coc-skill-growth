@@ -1,0 +1,2370 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CoC Skill Growth Tool</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f5f6fa;
+  --bg-card: #ffffff;
+  --bg-sidebar: #f0f1f5;
+  --bg-hover: #e8e9f0;
+  --bg-input: #ffffff;
+  --border: #e0e2ea;
+  --text: #2c3e50;
+  --text-sub: #6b7c93;
+  --text-muted: #9aa5b4;
+  --accent: #5b6abf;
+  --accent-hover: #4a58a8;
+  --success: #27ae60;
+  --danger: #e74c3c;
+  --info: #2980b9;
+  --warning: #f39c12;
+  --shadow: 0 2px 8px rgba(0,0,0,0.06);
+  --shadow-lg: 0 4px 16px rgba(0,0,0,0.08);
+}
+
+[data-theme="dark"] {
+  --bg: #1a1a2e;
+  --bg-card: #242442;
+  --bg-sidebar: #16162a;
+  --bg-hover: #2a2a4e;
+  --bg-input: #2a2a3e;
+  --border: #3a3a5e;
+  --text: #e0e0e0;
+  --text-sub: #a0a8b8;
+  --text-muted: #666;
+  --accent: #6c63ff;
+  --accent-hover: #5a52d5;
+  --success: #28a745;
+  --danger: #ff4444;
+  --info: #00bfff;
+  --warning: #ffdd44;
+  --shadow: 0 2px 8px rgba(0,0,0,0.2);
+  --shadow-lg: 0 4px 16px rgba(0,0,0,0.3);
+}
+
+body {
+  font-family: "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  transition: background 0.3s, color 0.3s;
+}
+
+/* Layout */
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 230px;
+  min-width: 230px;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  padding: 16px 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  transition: background 0.3s;
+}
+
+.sidebar.hidden { display: none; }
+
+.sidebar-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sidebar-header h3 {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 700;
+}
+
+.theme-toggle {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--text-sub);
+  transition: background 0.2s;
+}
+
+.theme-toggle:hover { background: var(--bg-hover); }
+
+.sidebar-characters {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.sidebar-item {
+  padding: 10px 16px;
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.sidebar-item:hover {
+  background: var(--bg-hover);
+}
+
+.sidebar-item.active {
+  background: var(--bg-hover);
+  border-left-color: var(--accent);
+}
+
+.sidebar-item .char-name {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-item .char-meta {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.sidebar-file-btn {
+  margin: 12px 16px 0;
+  padding: 8px;
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-sub);
+  font-size: 0.8rem;
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.2s;
+}
+
+.sidebar-file-btn:hover { background: var(--border); }
+
+/* Main content */
+.main-content {
+  flex: 1;
+  padding: 24px 36px;
+  max-width: 920px;
+}
+
+.app-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.header-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.header-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-sub);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, color 0.2s;
+}
+
+.header-btn:hover {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.app-header h1 {
+  font-size: 1.6rem;
+  color: var(--text);
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+
+.subtitle {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.section { margin-bottom: 24px; }
+.hidden { display: none !important; }
+
+/* Drop Zone */
+.drop-zone {
+  border: 2px dashed var(--border);
+  border-radius: 16px;
+  padding: 60px 20px;
+  text-align: center;
+  transition: border-color 0.2s, background 0.2s;
+  cursor: pointer;
+  background: var(--bg-card);
+  box-shadow: var(--shadow);
+}
+
+.drop-zone.dragover {
+  border-color: var(--accent);
+  background: rgba(91, 106, 191, 0.04);
+}
+
+.drop-text {
+  font-size: 1.1rem;
+  color: var(--text-sub);
+  margin-bottom: 8px;
+}
+
+.drop-sub {
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.drop-hint {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  margin-top: 16px;
+}
+
+.file-btn {
+  display: inline-block;
+  padding: 12px 28px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: background 0.2s, transform 0.1s;
+  box-shadow: 0 2px 8px rgba(91, 106, 191, 0.3);
+}
+
+.file-btn:hover { background: var(--accent-hover); }
+.file-btn:active { transform: scale(0.97); }
+
+/* Buttons */
+.btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.btn:active { transform: scale(0.97); }
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(91, 106, 191, 0.25);
+}
+
+.btn-primary:hover { background: var(--accent-hover); }
+
+.btn-secondary {
+  background: var(--bg-hover);
+  color: var(--text-sub);
+  border: 1px solid var(--border);
+}
+
+.btn-secondary:hover { background: var(--border); }
+
+.btn-sm {
+  padding: 6px 14px;
+  font-size: 0.8rem;
+}
+
+.btn-success {
+  background: var(--success);
+  color: #fff;
+}
+
+.btn-success:hover { opacity: 0.9; }
+
+/* Summary Cards */
+.summary-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.summary-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.summary-card .card-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.summary-card .card-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.summary-card.critical .card-value { color: var(--info); }
+.summary-card.fumble .card-value { color: var(--danger); }
+.summary-card.total .card-value { color: var(--accent); }
+.summary-card.growth .card-value { color: var(--success); }
+
+/* Help Text */
+.help-text {
+  color: var(--text-muted);
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+}
+
+/* Rules Box */
+.rules-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+
+.rules-box h3 {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.rules-box ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.rules-box li {
+  font-size: 0.85rem;
+  color: var(--text-sub);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Badges */
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.badge.critical { background: rgba(41, 128, 185, 0.12); color: var(--info); }
+.badge.fumble { background: rgba(231, 76, 60, 0.12); color: var(--danger); }
+.badge.exact { background: rgba(39, 174, 96, 0.12); color: var(--success); }
+.badge.initial { background: rgba(243, 156, 18, 0.12); color: var(--warning); }
+
+/* Tab Filter */
+.tab-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  align-items: center;
+}
+
+.tab-filter-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s, opacity 0.15s;
+}
+
+.tab-filter-item:hover { background: var(--bg-hover); }
+
+.tab-filter-item.disabled {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+.tab-filter-item input[type="checkbox"] {
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.tab-filter-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* Result Header */
+.result-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.result-header h2 {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+/* All Rolls Section */
+.all-rolls-section {
+  margin-bottom: 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+.all-rolls-section summary {
+  padding: 14px 18px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--text-sub);
+  font-weight: 600;
+  user-select: none;
+}
+
+.all-rolls-section summary:hover { color: var(--text); }
+
+.all-rolls-list {
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 0 18px 14px;
+}
+
+.roll-log-item {
+  padding: 6px 0;
+  font-size: 0.8rem;
+  color: var(--text-sub);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.roll-log-item:last-child { border-bottom: none; }
+
+.roll-log-skill { color: var(--text); min-width: 100px; font-weight: 500; }
+.roll-log-value { color: var(--text-muted); min-width: 40px; text-align: right; }
+.roll-log-rolled { color: var(--text-muted); min-width: 30px; text-align: right; }
+.roll-log-result { font-weight: 600; }
+.roll-log-result.success { color: var(--info); }
+.roll-log-result.fail { color: var(--danger); }
+
+.roll-log-item .badge {
+  font-size: 0.65rem;
+  padding: 2px 6px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.roll-highlight-critical {
+  background: rgba(41, 128, 185, 0.08);
+  border-radius: 4px;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.roll-highlight-fumble {
+  background: rgba(231, 76, 60, 0.08);
+  border-radius: 4px;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.roll-highlight-exact {
+  background: rgba(39, 174, 96, 0.08);
+  border-radius: 4px;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.roll-highlight-initial {
+  background: rgba(243, 156, 18, 0.08);
+  border-radius: 4px;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+/* Growth Targets */
+.growth-targets {
+  margin-bottom: 20px;
+}
+
+.target-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.target-table th,
+.target-table td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.target-table th {
+  background: var(--bg-sidebar);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.target-table td {
+  font-size: 0.9rem;
+}
+
+.target-table tr:last-child td {
+  border-bottom: none;
+}
+
+.target-table tr:hover td {
+  background: var(--bg-hover);
+}
+
+.target-table tr.sub-row td {
+  padding-top: 4px;
+  padding-bottom: 4px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  border-bottom: 1px dashed var(--border);
+}
+
+.target-table tr.sub-row:last-child td {
+  border-bottom: 1px solid var(--border);
+}
+
+.hit-count {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.skill-name {
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Action Bar */
+.action-bar {
+  text-align: center;
+  margin: 24px 0;
+}
+
+/* Growth Results */
+.growth-results {
+  margin-top: 20px;
+}
+
+.growth-results h3 {
+  font-size: 1.1rem;
+  margin-bottom: 14px;
+  font-weight: 700;
+}
+
+.result-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-left: 4px solid var(--border);
+  box-shadow: var(--shadow);
+  transition: transform 0.1s;
+}
+
+.result-card:hover { transform: translateX(2px); }
+
+.result-card.grew {
+  border-left-color: var(--success);
+}
+
+.result-card.no-grow {
+  border-left-color: var(--danger);
+}
+
+.result-skill {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.result-skill-value {
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.result-left {
+  flex: 1;
+}
+
+.result-roll-detail {
+  margin-top: 4px;
+  font-size: 0.85rem;
+  color: var(--text-sub);
+}
+
+.result-roll-label {
+  color: var(--text-muted);
+}
+
+.result-roll-num {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.result-vs {
+  color: var(--text-muted);
+}
+
+.result-judge {
+  font-weight: 600;
+}
+
+.result-judge.judge-fail {
+  color: var(--success);
+}
+
+.result-judge.judge-success {
+  color: var(--danger);
+}
+
+.result-detail {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.result-outcome {
+  text-align: right;
+}
+
+.result-outcome .grew-text {
+  color: var(--success);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.result-outcome .no-grow-text {
+  color: var(--danger);
+  font-size: 0.85rem;
+}
+
+.result-summary {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 16px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.result-summary h4 {
+  font-size: 1rem;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.result-summary p {
+  font-size: 0.9rem;
+  color: var(--text-sub);
+}
+
+/* Intermission */
+.intermission-section {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.intermission-section h2 {
+  font-size: 1.2rem;
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+
+.san-input-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.san-input-group label {
+  font-size: 0.9rem;
+  color: var(--text-sub);
+}
+
+.san-input {
+  width: 80px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-input);
+  color: var(--text);
+  font-size: 1rem;
+  text-align: center;
+}
+
+.san-detected {
+  font-size: 0.8rem;
+  color: var(--accent);
+}
+
+.intermission-result {
+  margin-top: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+
+.intermission-result h4 {
+  font-size: 0.95rem;
+  margin-bottom: 8px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.intermission-result p {
+  font-size: 0.9rem;
+  color: var(--text-sub);
+  margin-bottom: 8px;
+}
+
+.intermission-slots {
+  margin-top: 12px;
+}
+
+.slot-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.slot-row label {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  min-width: 80px;
+}
+
+.slot-row input[type="text"] {
+  flex: 1;
+  min-width: 120px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-input);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.slot-row input[type="number"] {
+  width: 70px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-input);
+  color: var(--text);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.no-targets {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-muted);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.no-targets p {
+  font-size: 1rem;
+  margin-bottom: 8px;
+}
+
+/* Footer */
+.app-footer {
+  text-align: center;
+  padding: 24px 0 12px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Modal */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.modal.hidden { display: none; }
+
+.modal-content {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  max-width: 520px;
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+  position: relative;
+  box-shadow: var(--shadow-lg);
+}
+
+.modal-content h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: var(--text);
+}
+
+.modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: none;
+  border: none;
+  font-size: 1.4rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  line-height: 1;
+  padding: 4px;
+}
+
+.modal-close:hover { color: var(--text); }
+
+.modal-body {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: var(--text-sub);
+}
+
+.modal-body h4 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 16px 0 8px;
+}
+
+.modal-body h4:first-child { margin-top: 0; }
+
+.modal-body ul, .modal-body ol {
+  padding-left: 20px;
+  margin-bottom: 8px;
+}
+
+.modal-body li {
+  margin-bottom: 4px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .app-layout { flex-direction: column; }
+  .sidebar {
+    width: 100%;
+    min-width: 100%;
+    height: auto;
+    position: relative;
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 0;
+  }
+  .sidebar-header { display: none; }
+  .sidebar-characters {
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 0;
+  }
+  .sidebar-item {
+    border-left: none;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    padding: 8px 14px;
+  }
+  .sidebar-item.active {
+    border-bottom-color: var(--accent);
+    border-left-color: transparent;
+  }
+  .sidebar-file-btn { display: none; }
+  .main-content { padding: 16px; }
+  .app-header h1 { font-size: 1.4rem; }
+  .drop-zone { padding: 40px 16px; }
+  .rules-box ul { flex-direction: column; gap: 8px; }
+  .result-card { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .result-outcome { text-align: left; }
+  .san-input-group { flex-direction: column; align-items: flex-start; }
+  .summary-cards { grid-template-columns: repeat(2, 1fr); }
+}
+
+</style>
+</head>
+<body>
+<div class="app-layout">
+  <!-- Sidebar -->
+  <aside id="sidebar" class="sidebar hidden">
+    <div class="sidebar-header">
+      <h3 id="sidebar-title">Characters</h3>
+      <button id="theme-toggle" class="theme-toggle">&#9790;</button>
+    </div>
+    <div id="sidebar-characters" class="sidebar-characters"></div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main-content">
+    <header class="app-header">
+      <div class="header-top">
+        <h1>CoC Skill Growth Tool</h1>
+        <div class="header-buttons">
+          <button id="btn-help" class="header-btn" title="Help">?</button>
+          <button id="btn-changelog" class="header-btn" title="Changelog">!</button>
+        </div>
+      </div>
+      <p class="subtitle">Auto-detect skill growth targets from CCFOLIA logs</p>
+    </header>
+
+    <!-- File load -->
+    <section id="file-section" class="section">
+      <div class="drop-zone" id="drop-zone">
+        <p class="drop-text">Drop CCFOLIA log HTML here</p>
+        <p class="drop-sub">or</p>
+        <label class="file-btn">
+          Select file
+          <input type="file" id="file-input" accept=".html" hidden>
+        </label>
+        <p class="drop-hint">Formatted HTML from log formatter is also supported</p>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section id="result-section" class="section hidden">
+      <div class="result-header">
+        <h2 id="result-title">Growth Targets</h2>
+      </div>
+
+      <!-- Tab filter -->
+      <div id="tab-filter" class="tab-filter"></div>
+
+      <!-- Summary cards -->
+      <div id="summary-cards" class="summary-cards"></div>
+
+      <!-- All rolls log -->
+      <details id="all-rolls-section" class="all-rolls-section">
+        <summary id="all-rolls-summary">All Rolls</summary>
+        <div id="all-rolls-list" class="all-rolls-list"></div>
+      </details>
+
+      <div class="rules-box">
+        <h3>Growth Roll Conditions</h3>
+        <ul>
+          <li><span class="badge critical">Critical</span> Critical success</li>
+          <li><span class="badge fumble">Fumble</span> Fumble</li>
+          <li><span class="badge exact">Exact</span> Exact skill value success</li>
+          <li><span class="badge initial">Initial</span> Initial value success</li>
+        </ul>
+      </div>
+
+      <!-- Growth target table -->
+      <div id="growth-targets" class="growth-targets"></div>
+
+      <!-- Roll button -->
+      <div class="action-bar">
+        <button id="roll-all-btn" class="btn btn-primary">Roll all growth checks</button>
+      </div>
+
+      <!-- Growth results -->
+      <div id="growth-results" class="growth-results hidden"></div>
+
+      <!-- Intermission growth -->
+      <section id="intermission-section" class="intermission-section">
+        <h2>Intermission Growth</h2>
+        <div class="san-input-group">
+          <label for="san-input">Current SAN:</label>
+          <input type="number" id="san-input" min="1" max="99" value="50" class="san-input">
+          <span id="san-detected" class="san-detected"></span>
+          <button id="intermission-btn" class="btn btn-primary">Suggest</button>
+        </div>
+        <div id="intermission-result" class="intermission-result hidden"></div>
+      </section>
+    </section>
+
+    <!-- Help Modal -->
+    <div id="help-modal" class="modal hidden">
+      <div class="modal-content">
+        <button class="modal-close" id="help-close">&times;</button>
+        <h3 id="help-title">How to Use</h3>
+        <div id="help-body" class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Changelog Modal -->
+    <div id="changelog-modal" class="modal hidden">
+      <div class="modal-content">
+        <button class="modal-close" id="changelog-close">&times;</button>
+        <h3 id="changelog-title">Changelog</h3>
+        <div id="changelog-body" class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <span>v1.0</span>
+    </footer>
+  </main>
+</div>
+
+<script>
+// CoC Skill Growth Parser
+// Parse CCFOLIA log HTML to detect skill growth targets
+
+class GrowthParser {
+
+  /**
+   * Parse CCFOLIA raw HTML and extract dice roll info
+   * @param {string} html - CCFOLIA log HTML
+   * @returns {object} { rolls: Array, sanLogs: Array }
+   */
+  static parseLog(html) {
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    var rolls = [];
+    var sanLogs = [];
+
+    // Try formatted HTML first (from ccfolia_log_formatter)
+    var formatted = GrowthParser.parseFormattedHtml(doc);
+    if (formatted.rolls.length > 0 || formatted.sanLogs.length > 0) {
+      return formatted;
+    }
+
+    // Raw CCFOLIA log
+    var paragraphs = doc.querySelectorAll('body > p');
+
+    paragraphs.forEach(function(p) {
+      var spans = p.querySelectorAll('span');
+      if (spans.length < 3) return;
+
+      var tabRaw = spans[0].textContent.trim();
+      var speaker = spans[1].textContent.trim();
+      var contentText = spans[2].textContent.trim();
+
+      // Detect SAN change log: [ name ] SAN : XX -> YY
+      var sanMatch = contentText.match(/\[\s*(.+?)\s*\]\s*SAN\s*[:\uff1a]\s*(\d+)\s*[\u2192\->]+\s*(\d+)/);
+      if (sanMatch) {
+        sanLogs.push({
+          speaker: sanMatch[1],
+          from: parseInt(sanMatch[2]),
+          to: parseInt(sanMatch[3])
+        });
+      }
+
+      // CCB command parse - multiple rolls (X2, X3, etc.)
+      // Pattern: X2 CCB<=51 skill #1 (1D100<=51) > 3 > result #2 (1D100<=51) > 23 > result
+      var multiMatch = contentText.match(/[xX](\d+)\s*s?CCB<=(\d+(?:\*\d+)?)\s+(.+?)\s+#/);
+      if (multiMatch) {
+        var skillNameM = multiMatch[3].replace(/[\u3010\u3011]/g, '');
+        var tabMatchM = tabRaw.match(/\[(.+?)\]/);
+        var tabM = tabMatchM ? tabMatchM[1] : tabRaw;
+
+        // Extract each #N result
+        var rollPattern = /#(\d+)\s+\(1D100<=(\d+)\)\s*\uff1e\s*(\d+)\s*\uff1e\s*([^#]+)/g;
+        var m;
+        while ((m = rollPattern.exec(contentText)) !== null) {
+          rolls.push({
+            speaker: speaker,
+            skillName: skillNameM + ' #' + m[1],
+            targetValue: parseInt(m[2]),
+            rolledValue: parseInt(m[3]),
+            resultText: m[4].trim(),
+            tab: tabM,
+            raw: contentText
+          });
+        }
+        return;
+      }
+
+      // CCB command parse (single roll)
+      var ccbMatch = contentText.match(/s?CCB<=(\d+(?:\*\d+)?)\s+(.+?)\s+\(1D100<=(\d+)\)\s*\uff1e\s*(\d+)\s*\uff1e\s*(.+)/);
+      if (ccbMatch) {
+        var skillName = ccbMatch[2].replace(/[\u3010\u3011]/g, '');
+        var targetValue = parseInt(ccbMatch[3]);
+        var rolledValue = parseInt(ccbMatch[4]);
+        var resultText = ccbMatch[5].trim();
+
+        // Extract tab name from [tabname]
+        var tabMatch = tabRaw.match(/\[(.+?)\]/);
+        var tab = tabMatch ? tabMatch[1] : tabRaw;
+
+        rolls.push({
+          speaker: speaker,
+          skillName: skillName,
+          targetValue: targetValue,
+          rolledValue: rolledValue,
+          resultText: resultText,
+          tab: tab,
+          raw: contentText
+        });
+        return;
+      }
+
+      // 1D100<=XX pattern
+      var d100Match = contentText.match(/1D100<=(\d+)\s+(.+?)\s+\(1D100<=(\d+)\)\s*\uff1e\s*(\d+)\s*\uff1e\s*(.+)/);
+      if (d100Match) {
+        var skillName2 = d100Match[2].replace(/[\u3010\u3011]/g, '');
+        var targetValue2 = parseInt(d100Match[3]);
+        var rolledValue2 = parseInt(d100Match[4]);
+        var resultText2 = d100Match[5].trim();
+
+        var tabMatch2 = tabRaw.match(/\[(.+?)\]/);
+        var tab2 = tabMatch2 ? tabMatch2[1] : tabRaw;
+
+        rolls.push({
+          speaker: speaker,
+          skillName: skillName2,
+          targetValue: targetValue2,
+          rolledValue: rolledValue2,
+          resultText: resultText2,
+          tab: tab2,
+          raw: contentText
+        });
+      }
+    });
+
+    return { rolls: rolls, sanLogs: sanLogs };
+  }
+
+  /**
+   * Parse formatted HTML from ccfolia_log_formatter
+   * @param {Document} doc - Parsed HTML document
+   * @returns {object} { rolls: Array, sanLogs: Array }
+   */
+  static parseFormattedHtml(doc) {
+    var rolls = [];
+    var sanLogs = [];
+
+    // Formatted HTML uses .msg-text, .narr-text, .note-text for content
+    var textElements = doc.querySelectorAll('.msg-text, .narr-text, .note-text');
+    if (textElements.length === 0) return { rolls: rolls, sanLogs: sanLogs };
+
+    // Get all message blocks
+    var msgBlocks = doc.querySelectorAll('.msg, .narration, .note');
+    msgBlocks.forEach(function(block) {
+      var nameEl = block.querySelector('.msg-name, .narr-name, .note-speaker');
+      var textEl = block.querySelector('.msg-text, .narr-text, .note-text');
+      if (!nameEl || !textEl) return;
+
+      var speaker = nameEl.textContent.trim();
+      var contentText = textEl.textContent.trim();
+
+      // Determine tab from parent block class
+      var tab = 'main';
+      var parent = block.parentElement;
+      if (parent) {
+        if (parent.classList.contains('chat-block')) {
+          tab = 'chat';
+        } else if (block.classList.contains('secret-entry') || parent.classList.contains('secret-entry') || block.querySelector('.msg-secret')) {
+          tab = 'secret';
+        } else if (block.classList.contains('info-note') || parent.classList.contains('info-note')) {
+          tab = 'info';
+        }
+      }
+      // Also check block itself
+      if (block.closest && block.closest('.chat-block')) {
+        tab = 'chat';
+      }
+
+      // Detect SAN change log
+      var sanMatch = contentText.match(/\[\s*(.+?)\s*\]\s*SAN\s*[:\uff1a]\s*(\d+)\s*[\u2192\->]+\s*(\d+)/);
+      if (sanMatch) {
+        sanLogs.push({
+          speaker: sanMatch[1],
+          from: parseInt(sanMatch[2]),
+          to: parseInt(sanMatch[3])
+        });
+      }
+
+      // CCB command parse - multiple rolls (X2, X3, etc.)
+      var multiMatchF = contentText.match(/[xX](\d+)\s*s?CCB<=(\d+(?:\*\d+)?)\s+(.+?)\s+#/);
+      if (multiMatchF) {
+        var skillNameMF = multiMatchF[3].replace(/[\u3010\u3011]/g, '');
+        var rollPatternF = /#(\d+)\s+\(1D100<=(\d+)\)\s*[\uff1e>]\s*(\d+)\s*[\uff1e>]\s*([^#]+)/g;
+        var mf;
+        while ((mf = rollPatternF.exec(contentText)) !== null) {
+          rolls.push({
+            speaker: speaker,
+            skillName: skillNameMF + ' #' + mf[1],
+            targetValue: parseInt(mf[2]),
+            rolledValue: parseInt(mf[3]),
+            resultText: mf[4].trim(),
+            tab: tab,
+            raw: contentText
+          });
+        }
+        return;
+      }
+
+      // CCB command parse (single roll)
+      var ccbMatch = contentText.match(/s?CCB<=(\d+(?:\*\d+)?)\s+(.+?)\s+\(1D100<=(\d+)\)\s*[\uff1e>]\s*(\d+)\s*[\uff1e>]\s*(.+)/);
+      if (ccbMatch) {
+        var skillName = ccbMatch[2].replace(/[\u3010\u3011]/g, '');
+        var targetValue = parseInt(ccbMatch[3]);
+        var rolledValue = parseInt(ccbMatch[4]);
+        var resultText = ccbMatch[5].trim();
+
+        rolls.push({
+          speaker: speaker,
+          skillName: skillName,
+          targetValue: targetValue,
+          rolledValue: rolledValue,
+          resultText: resultText,
+          tab: tab,
+          raw: contentText
+        });
+        return;
+      }
+
+      // 1D100<=XX pattern
+      var d100Match = contentText.match(/1D100<=(\d+)\s+(.+?)\s+\(1D100<=(\d+)\)\s*[\uff1e>]\s*(\d+)\s*[\uff1e>]\s*(.+)/);
+      if (d100Match) {
+        var skillName2 = d100Match[2].replace(/[\u3010\u3011]/g, '');
+        var targetValue2 = parseInt(d100Match[3]);
+        var rolledValue2 = parseInt(d100Match[4]);
+        var resultText2 = d100Match[5].trim();
+
+        rolls.push({
+          speaker: speaker,
+          skillName: skillName2,
+          targetValue: targetValue2,
+          rolledValue: rolledValue2,
+          resultText: resultText2,
+          tab: tab,
+          raw: contentText
+        });
+      }
+    });
+
+    return { rolls: rolls, sanLogs: sanLogs };
+  }
+
+  /**
+   * Get speakers list from rolls
+   */
+  static getSpeakers(rolls) {
+    var speakerMap = {};
+    rolls.forEach(function(r) {
+      if (!speakerMap[r.speaker]) {
+        speakerMap[r.speaker] = 0;
+      }
+      speakerMap[r.speaker]++;
+    });
+
+    var speakers = [];
+    for (var name in speakerMap) {
+      speakers.push({ name: name, rollCount: speakerMap[name] });
+    }
+    speakers.sort(function(a, b) { return b.rollCount - a.rollCount; });
+    return speakers;
+  }
+
+  /**
+   * Get unique tab names from rolls
+   */
+  static getTabs(rolls) {
+    var tabSet = {};
+    rolls.forEach(function(r) {
+      if (r.tab) {
+        tabSet[r.tab] = true;
+      }
+    });
+    return Object.keys(tabSet);
+  }
+
+  /**
+   * Detect final SAN value for a character from SAN logs
+   * @param {Array} sanLogs - SAN change logs
+   * @param {string} characterName - Character name
+   * @returns {number|null} Final SAN value or null
+   */
+  static detectSanValue(sanLogs, characterName) {
+    var lastSan = null;
+    sanLogs.forEach(function(log) {
+      // Match character name (may include HO prefix like "HO3: name")
+      if (log.speaker === characterName ||
+          log.speaker.indexOf(characterName) !== -1 ||
+          characterName.indexOf(log.speaker) !== -1) {
+        lastSan = log.to;
+      }
+    });
+    return lastSan;
+  }
+
+  /**
+   * Check if a skill name is a stat-based roll (CON*2, DEX*5, etc.)
+   */
+  static isStatRoll(skillName) {
+    // Patterns: DEX*5, STR*5, CON*2, POW*5, INT*3, SIZ*5, etc.
+    // Also: DEXx5, STRx5 (with multiplication sign variants)
+    if (/^(DEX|STR|CON|POW|INT|SIZ|APP|EDU)\s*[\*\u00d7\xd7x]\s*\d+$/i.test(skillName)) return true;
+    // Japanese: DEX\u00d75 etc
+    if (/[\*\u00d7x]\d+$/.test(skillName) && /^[A-Z]{2,3}/i.test(skillName)) return true;
+    return false;
+  }
+
+  /**
+   * Check if a skill is non-growable
+   */
+  static isNonGrowableSkill(skillName) {
+    var nonGrowable = [
+      '\u30A2\u30A4\u30C7\u30A2',     // idea
+      '\u77E5\u8B58',                   // knowledge
+      '\u5E78\u904B',                   // luck
+      '\u30AF\u30C8\u30A5\u30EB\u30D5\u795E\u8A71', // cthulhu mythos
+      '\u6BCD\u56FD\u8A9E',             // native language (EDU-based)
+      '\u6B63\u6C17\u5EA6\u30ED\u30FC\u30EB' // sanity roll
+    ];
+    for (var i = 0; i < nonGrowable.length; i++) {
+      if (skillName.indexOf(nonGrowable[i]) !== -1) return true;
+    }
+    // English variants
+    if (/^(idea|knowledge|luck|cthulhu\s*mythos|own\s*language|sanity)/i.test(skillName)) return true;
+    return false;
+  }
+
+  /**
+   * Filter rolls: exclude stat rolls and non-growable skills
+   */
+  static filterGrowableRolls(rolls) {
+    return rolls.filter(function(r) {
+      if (GrowthParser.isStatRoll(r.skillName)) return false;
+      if (GrowthParser.isNonGrowableSkill(r.skillName)) return false;
+      return true;
+    });
+  }
+
+  /**
+   * Check growth eligibility
+   */
+  static checkGrowthEligibility(roll) {
+    var result = roll.resultText;
+    var reason = null;
+
+    // Critical success
+    if (/\u6C7A\u5B9A\u7684\u6210\u529F/.test(result) || /\u30AF\u30EA\u30C6\u30A3\u30AB\u30EB/.test(result)) {
+      reason = 'critical';
+    }
+    // Fumble
+    else if (/\u81F4\u547D\u7684\u5931\u6557/.test(result) || /\u30D5\u30A1\u30F3\u30D6\u30EB/.test(result)) {
+      reason = 'fumble';
+    }
+    // Exact skill value success
+    else if (roll.rolledValue === roll.targetValue && /\u6210\u529F|\u30B9\u30DA\u30B7\u30E3\u30EB/.test(result)) {
+      reason = 'exact';
+    }
+    // Initial value success
+    else if (GrowthParser.isInitialValueSuccess(roll)) {
+      reason = 'initial';
+    }
+
+    if (reason) {
+      return {
+        skillName: roll.skillName,
+        targetValue: roll.targetValue,
+        rolledValue: roll.rolledValue,
+        resultText: roll.resultText,
+        reason: reason,
+        raw: roll.raw
+      };
+    }
+    return null;
+  }
+
+  /**
+   * Check if this is an initial value success
+   */
+  static isInitialValueSuccess(roll) {
+    if (!/\u6210\u529F|\u30B9\u30DA\u30B7\u30E3\u30EB/.test(roll.resultText)) return false;
+
+    var skillName = roll.skillName;
+    var targetValue = roll.targetValue;
+    var initialValues = GrowthParser.getInitialValues();
+
+    var initialValue = null;
+    for (var key in initialValues) {
+      if (skillName.indexOf(key) !== -1 || key.indexOf(skillName) !== -1) {
+        initialValue = initialValues[key];
+        break;
+      }
+    }
+
+    if (initialValue !== null && targetValue === initialValue) {
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * CoC 6th edition skill initial values table
+   */
+  static getInitialValues() {
+    return {
+      '\u30AD\u30C3\u30AF': 25,
+      '\u7D44\u307F\u4ED8\u304D': 25,
+      '\u3053\u3076\u3057': 50,
+      '\u982D\u7A81\u304D': 10,
+      '\u6295\u3052': 25,
+      '\u30DE\u30FC\u30B7\u30E3\u30EB\u30A2\u30FC\u30C4': 1,
+      '\u62F3\u9283': 20,
+      '\u30B5\u30D6\u30DE\u30B7\u30F3\u30AC\u30F3': 15,
+      '\u30B7\u30E7\u30C3\u30C8\u30AC\u30F3': 30,
+      '\u30DE\u30B7\u30F3\u30AC\u30F3': 15,
+      '\u30E9\u30A4\u30D5\u30EB': 25,
+      '\u5FDC\u6025\u624B\u5F53': 30,
+      '\u9375\u958B\u3051': 1,
+      '\u96A0\u3059': 15,
+      '\u96A0\u308C\u308B': 10,
+      '\u805E\u304D\u8033': 25,
+      '\u5FCD\u3073\u6B69\u304D': 10,
+      '\u5199\u771F\u8853': 10,
+      '\u7CBE\u795E\u5206\u6790': 1,
+      '\u8FFD\u8DE1': 10,
+      '\u767B\u6500': 40,
+      '\u56F3\u66F8\u9928': 25,
+      '\u76EE\u661F': 25,
+      '\u904B\u8EE2': 20,
+      '\u6A5F\u68B0\u4FEE\u7406': 20,
+      '\u91CD\u6A5F\u68B0\u64CD\u4F5C': 1,
+      '\u4E57\u99AC': 5,
+      '\u6C34\u6CF3': 25,
+      '\u88FD\u4F5C': 5,
+      '\u64CD\u7E26': 1,
+      '\u8DF3\u8E8D': 25,
+      '\u96FB\u6C17\u4FEE\u7406': 10,
+      '\u30CA\u30D3\u30B2\u30FC\u30C8': 10,
+      '\u5909\u88C5': 1,
+      '\u8A00\u3044\u304F\u308B\u3081': 5,
+      '\u4FE1\u7528': 15,
+      '\u8AAC\u5F97': 15,
+      '\u5024\u5207\u308A': 5,
+      '\u533B\u5B66': 5,
+      '\u30AA\u30AB\u30EB\u30C8': 5,
+      '\u5316\u5B66': 1,
+      '\u82B8\u8853': 5,
+      '\u7D4C\u7406': 10,
+      '\u8003\u53E4\u5B66': 1,
+      '\u30B3\u30F3\u30D4\u30E5\u30FC\u30BF\u30FC': 1,
+      '\u5FC3\u7406\u5B66': 5,
+      '\u4EBA\u985E\u5B66': 1,
+      '\u751F\u7269\u5B66': 1,
+      '\u5730\u8CEA\u5B66': 1,
+      '\u96FB\u5B50\u5DE5\u5B66': 1,
+      '\u5929\u6587\u5B66': 1,
+      '\u535A\u7269\u5B66': 10,
+      '\u7269\u7406\u5B66': 1,
+      '\u6CD5\u5F8B': 5,
+      '\u85AC\u5B66': 1,
+      '\u6B74\u53F2': 20,
+      '\u56DE\u907F': 0
+    };
+  }
+
+  /**
+   * Get growth targets for a specific character (deduplicated)
+   * Excludes stat rolls and non-growable skills
+   */
+  static getGrowthTargets(rolls, characterName) {
+    var characterRolls = rolls.filter(function(r) {
+      return r.speaker === characterName;
+    });
+
+    // Filter out stat rolls and non-growable skills
+    characterRolls = GrowthParser.filterGrowableRolls(characterRolls);
+
+    var targets = {};
+    characterRolls.forEach(function(roll) {
+      var eligibility = GrowthParser.checkGrowthEligibility(roll);
+      if (eligibility) {
+        // Remove #N suffix for deduplication
+        var key = eligibility.skillName.replace(/\s*#\d+$/, '');
+        if (!targets[key]) {
+          eligibility.skillName = key; // Use base name for display
+          targets[key] = eligibility;
+          targets[key].hits = [{
+            targetValue: eligibility.targetValue,
+            rolledValue: eligibility.rolledValue,
+            resultText: eligibility.resultText,
+            reason: eligibility.reason
+          }];
+        } else {
+          targets[key].hits.push({
+            targetValue: eligibility.targetValue,
+            rolledValue: eligibility.rolledValue,
+            resultText: eligibility.resultText,
+            reason: eligibility.reason
+          });
+        }
+      }
+    });
+
+    var result = [];
+    for (var key in targets) {
+      result.push(targets[key]);
+    }
+    return result;
+  }
+
+  /**
+   * Get all rolls for a character (filtered)
+   */
+  static getCharacterRolls(rolls, characterName) {
+    var characterRolls = rolls.filter(function(r) {
+      return r.speaker === characterName;
+    });
+    return GrowthParser.filterGrowableRolls(characterRolls);
+  }
+
+  /**
+   * Get ALL rolls for a character (including SAN checks etc, only exclude stat rolls)
+   */
+  static getCharacterAllRolls(rolls, characterName) {
+    var characterRolls = rolls.filter(function(r) {
+      return r.speaker === characterName;
+    });
+    // Only exclude stat-based rolls (DEX*5 etc), keep everything else
+    return characterRolls.filter(function(r) {
+      return !GrowthParser.isStatRoll(r.skillName);
+    });
+  }
+
+  /**
+   * Execute growth roll (simulation)
+   */
+  static rollGrowth(target) {
+    var skillRoll = Math.floor(Math.random() * 100) + 1;
+    var skillFailed = skillRoll > target.targetValue;
+
+    var growth = 0;
+    if (skillFailed) {
+      growth = Math.floor(Math.random() * 10) + 1;
+    }
+
+    return {
+      skillName: target.skillName,
+      targetValue: target.targetValue,
+      reason: target.reason,
+      skillRoll: skillRoll,
+      skillFailed: skillFailed,
+      growth: growth,
+      newValue: target.targetValue + growth
+    };
+  }
+
+  /**
+   * Get intermission growth info
+   */
+  static getIntermissionGrowth(sanValue) {
+    var slots = 0;
+    var description = '';
+
+    if (sanValue >= 50) {
+      slots = 1;
+      description = 'SAN\u5024\u304C50\u4EE5\u4E0A\uFF08' + sanValue + '\uFF09\u306E\u305F\u3081\u3001\u597D\u304D\u306A\u6280\u80FD1\u3064\u306B\u5BFE\u3057\u3066\u6210\u9577\u30ED\u30FC\u30EB\u304C\u53EF\u80FD\u3067\u3059\u3002';
+    } else if (sanValue >= 1) {
+      slots = 2;
+      description = 'SAN\u5024\u304C50\u672A\u6E80\uFF08' + sanValue + '\uFF09\u306E\u305F\u3081\u3001\u597D\u304D\u306A\u6280\u80FD2\u3064\u306B\u5BFE\u3057\u3066\u6210\u9577\u30ED\u30FC\u30EB\u304C\u53EF\u80FD\u3067\u3059\u3002';
+    } else {
+      slots = 0;
+      description = 'SAN\u5024\u304C0\u306E\u305F\u3081\u3001\u5E55\u9593\u6210\u9577\u306F\u3067\u304D\u307E\u305B\u3093\u3002';
+    }
+
+    return {
+      sanValue: sanValue,
+      slots: slots,
+      description: description
+    };
+  }
+
+  /**
+   * Execute intermission growth roll
+   */
+  static rollIntermissionGrowth(skillValue) {
+    var skillRoll = Math.floor(Math.random() * 100) + 1;
+    var skillFailed = skillRoll > skillValue;
+
+    var growth = 0;
+    if (skillFailed) {
+      growth = Math.floor(Math.random() * 10) + 1;
+    }
+
+    return {
+      skillRoll: skillRoll,
+      skillFailed: skillFailed,
+      growth: growth,
+      newValue: skillValue + growth
+    };
+  }
+}
+
+</script>
+<script>
+// i18n - Japanese labels applied after DOM load
+
+(function() {
+  'use strict';
+
+  document.addEventListener('DOMContentLoaded', function() {
+    // Page title
+    document.title = 'CoC \u6280\u80FD\u6210\u9577\u30C4\u30FC\u30EB';
+
+    // Header
+    var h1 = document.querySelector('.app-header h1');
+    if (h1) h1.textContent = 'CoC \u6280\u80FD\u6210\u9577\u30C4\u30FC\u30EB';
+    var subtitle = document.querySelector('.subtitle');
+    if (subtitle) subtitle.textContent = '\u30B3\u30B3\u30D5\u30A9\u30EA\u30A2\u30ED\u30B0\u304B\u3089\u6280\u80FD\u6210\u9577\u5BFE\u8C61\u3092\u81EA\u52D5\u691C\u51FA';
+
+    // Sidebar
+    var sidebarTitle = document.getElementById('sidebar-title');
+    if (sidebarTitle) sidebarTitle.textContent = '\u30AD\u30E3\u30E9\u30AF\u30BF\u30FC';
+
+    // Header buttons
+    var btnHelp = document.getElementById('btn-help');
+    if (btnHelp) btnHelp.title = '\u4F7F\u3044\u65B9';
+    var btnChangelog = document.getElementById('btn-changelog');
+    if (btnChangelog) btnChangelog.title = '\u66F4\u65B0\u5C65\u6B74';
+
+    // Modal titles
+    var helpTitle = document.getElementById('help-title');
+    if (helpTitle) helpTitle.textContent = '\u4F7F\u3044\u65B9';
+    var changelogTitle = document.getElementById('changelog-title');
+    if (changelogTitle) changelogTitle.textContent = '\u66F4\u65B0\u5C65\u6B74';
+
+    // File section
+    var dropText = document.querySelector('.drop-text');
+    if (dropText) dropText.textContent = '\u30B3\u30B3\u30D5\u30A9\u30EA\u30A2\u306E\u30ED\u30B0HTML\u3092\u30C9\u30E9\u30C3\u30B0\uFF06\u30C9\u30ED\u30C3\u30D7';
+    var dropSub = document.querySelector('.drop-sub');
+    if (dropSub) dropSub.textContent = '\u307E\u305F\u306F';
+    var fileBtn = document.querySelector('.file-btn');
+    if (fileBtn) {
+      var input = fileBtn.querySelector('input');
+      fileBtn.textContent = '\u30D5\u30A1\u30A4\u30EB\u3092\u9078\u629E';
+      if (input) fileBtn.appendChild(input);
+    }
+    var dropHint = document.querySelector('.drop-hint');
+    if (dropHint) dropHint.textContent = '\u30ED\u30B0\u6574\u5F62\u30C4\u30FC\u30EB\u3067\u4F5C\u6210\u3057\u305FHTML\u3082\u8AAD\u307F\u8FBC\u307F\u53EF\u80FD';
+
+    // Rules box
+    var rulesH3 = document.querySelector('.rules-box h3');
+    if (rulesH3) rulesH3.textContent = '\u6210\u9577\u30ED\u30FC\u30EB\u6761\u4EF6';
+    var rulesLi = document.querySelectorAll('.rules-box li');
+    if (rulesLi[0]) rulesLi[0].innerHTML = '<span class="badge critical">\u6C7A\u5B9A\u7684\u6210\u529F</span> \u30AF\u30EA\u30C6\u30A3\u30AB\u30EB';
+    if (rulesLi[1]) rulesLi[1].innerHTML = '<span class="badge fumble">\u81F4\u547D\u7684\u5931\u6557</span> \u30D5\u30A1\u30F3\u30D6\u30EB';
+    if (rulesLi[2]) rulesLi[2].innerHTML = '<span class="badge exact">\u3061\u3087\u3046\u3069</span> \u6280\u80FD\u5024\u3061\u3087\u3046\u3069\u3067\u6210\u529F';
+    if (rulesLi[3]) rulesLi[3].innerHTML = '<span class="badge initial">\u521D\u671F\u5024</span> \u521D\u671F\u5024\u3067\u6210\u529F';
+
+    // Roll button
+    var rollAllBtn = document.getElementById('roll-all-btn');
+    if (rollAllBtn) rollAllBtn.textContent = '\u5168\u6280\u80FD\u306E\u6210\u9577\u30ED\u30FC\u30EB\u3092\u5B9F\u884C';
+
+    // Intermission section
+    var interH2 = document.querySelector('.intermission-section h2');
+    if (interH2) interH2.textContent = '\u5E55\u9593\u6210\u9577';
+    var sanLabel = document.querySelector('.san-input-group label');
+    if (sanLabel) sanLabel.textContent = '\u73FE\u5728\u306ESAN\u5024\uFF1A';
+    var interBtn = document.getElementById('intermission-btn');
+    if (interBtn) interBtn.textContent = '\u5E55\u9593\u6210\u9577\u3092\u63D0\u6848';
+  });
+})();
+
+</script>
+<script>
+// CoC Skill Growth Tool - App Logic
+
+(function() {
+  'use strict';
+
+  // State
+  var allRolls = [];
+  var sanLogs = [];
+  var growthTargets = [];
+  var selectedCharacter = '';
+  var enabledTabs = {}; // tab name -> boolean
+
+  // DOM Elements
+  var sidebar = document.getElementById('sidebar');
+  var sidebarCharacters = document.getElementById('sidebar-characters');
+  var fileSection = document.getElementById('file-section');
+  var resultSection = document.getElementById('result-section');
+  var dropZone = document.getElementById('drop-zone');
+  var fileInput = document.getElementById('file-input');
+  var resultTitle = document.getElementById('result-title');
+  var growthTargetsEl = document.getElementById('growth-targets');
+  var growthResultsEl = document.getElementById('growth-results');
+  var rollAllBtn = document.getElementById('roll-all-btn');
+  var sanInput = document.getElementById('san-input');
+  var sanDetected = document.getElementById('san-detected');
+  var intermissionBtn = document.getElementById('intermission-btn');
+  var intermissionResult = document.getElementById('intermission-result');
+  var allRollsList = document.getElementById('all-rolls-list');
+  var allRollsSummary = document.getElementById('all-rolls-summary');
+  var tabFilterEl = document.getElementById('tab-filter');
+  var summaryCardsEl = document.getElementById('summary-cards');
+  var themeToggle = document.getElementById('theme-toggle');
+  var btnHelp = document.getElementById('btn-help');
+  var btnChangelog = document.getElementById('btn-changelog');
+  var helpModal = document.getElementById('help-modal');
+  var changelogModal = document.getElementById('changelog-modal');
+  var helpClose = document.getElementById('help-close');
+  var changelogClose = document.getElementById('changelog-close');
+
+  // --- Modals ---
+
+  btnHelp.addEventListener('click', function() {
+    document.getElementById('help-body').innerHTML = getHelpContent();
+    helpModal.classList.remove('hidden');
+  });
+
+  btnChangelog.addEventListener('click', function() {
+    document.getElementById('changelog-body').innerHTML = getChangelogContent();
+    changelogModal.classList.remove('hidden');
+  });
+
+  helpClose.addEventListener('click', function() { helpModal.classList.add('hidden'); });
+  changelogClose.addEventListener('click', function() { changelogModal.classList.add('hidden'); });
+
+  helpModal.addEventListener('click', function(e) {
+    if (e.target === helpModal) helpModal.classList.add('hidden');
+  });
+  changelogModal.addEventListener('click', function(e) {
+    if (e.target === changelogModal) changelogModal.classList.add('hidden');
+  });
+
+  function getHelpContent() {
+    return '<h4>\u57FA\u672C\u306E\u6D41\u308C</h4>'
+      + '<ol><li>\u30B3\u30B3\u30D5\u30A9\u30EA\u30A2\u306E\u30ED\u30B0HTML\u3092\u30C9\u30ED\u30C3\u30D7 or \u9078\u629E</li>'
+      + '<li>\u5DE6\u30B5\u30A4\u30C9\u30D0\u30FC\u304B\u3089\u30AD\u30E3\u30E9\u30AF\u30BF\u30FC\u3092\u9078\u629E</li>'
+      + '<li>\u6210\u9577\u5BFE\u8C61\u6280\u80FD\u304C\u81EA\u52D5\u691C\u51FA\u3055\u308C\u308B</li>'
+      + '<li>\u300C\u5168\u6280\u80FD\u306E\u6210\u9577\u30ED\u30FC\u30EB\u3092\u5B9F\u884C\u300D\u3067\u4E00\u62EC\u30ED\u30FC\u30EB</li>'
+      + '<li>\u5E55\u9593\u6210\u9577\u306FSAN\u5024\u306B\u5FDC\u3058\u3066\u63D0\u6848</li></ol>'
+      + '<h4>\u6210\u9577\u30ED\u30FC\u30EB\u6761\u4EF6</h4>'
+      + '<ul><li>\u6C7A\u5B9A\u7684\u6210\u529F\uFF08\u30AF\u30EA\u30C6\u30A3\u30AB\u30EB\uFF09</li>'
+      + '<li>\u81F4\u547D\u7684\u5931\u6557\uFF08\u30D5\u30A1\u30F3\u30D6\u30EB\uFF09</li>'
+      + '<li>\u6280\u80FD\u5024\u3061\u3087\u3046\u3069\u3067\u6210\u529F</li>'
+      + '<li>\u521D\u671F\u5024\u3067\u6210\u529F</li></ul>'
+      + '<p>\u540C\u3058\u6280\u80FD\u306F\u4F55\u5EA6\u8A72\u5F53\u3057\u3066\u3082\u6210\u9577\u30ED\u30FC\u30EB\u306F1\u56DE\u306E\u307F\u3002</p>'
+      + '<h4>\u6210\u9577\u30ED\u30FC\u30EB</h4>'
+      + '<p>\u6280\u80FD\u30ED\u30FC\u30EB\u306B\u5931\u6557\u3057\u305F\u5834\u5408\u30011d10\u306E\u6280\u80FD\u5024\u6210\u9577\u304C\u3067\u304D\u307E\u3059\u3002</p>'
+      + '<h4>\u5E55\u9593\u6210\u9577</h4>'
+      + '<ul><li>SAN 50\u4EE5\u4E0A: \u597D\u304D\u306A\u6280\u80FD1\u3064</li>'
+      + '<li>SAN 49\u4EE5\u4E0B: \u597D\u304D\u306A\u6280\u80FD2\u3064</li></ul>'
+      + '<h4>\u30BF\u30D6\u30D5\u30A3\u30EB\u30BF\u30FC</h4>'
+      + '<p>\u8A66\u3057\u632F\u308A\u7528\u306E\u30BF\u30D6\u3092\u9664\u5916\u3067\u304D\u307E\u3059\u3002</p>'
+      + '<h4>\u5BFE\u5FDC\u30D5\u30A1\u30A4\u30EB</h4>'
+      + '<ul><li>\u30B3\u30B3\u30D5\u30A9\u30EA\u30A2\u751F\u30ED\u30B0HTML</li>'
+      + '<li>\u30ED\u30B0\u6574\u5F62\u30C4\u30FC\u30EB\u3067\u4F5C\u6210\u3057\u305FHTML</li></ul>';
+  }
+
+  function getChangelogContent() {
+    return '<h4>Ver 1.0 (2026/05/25)</h4>'
+      + '<ul><li>\u521D\u56DE\u30EA\u30EA\u30FC\u30B9</li>'
+      + '<li>\u30B3\u30B3\u30D5\u30A9\u30EA\u30A2\u30ED\u30B0\u304B\u3089\u6280\u80FD\u6210\u9577\u5BFE\u8C61\u3092\u81EA\u52D5\u691C\u51FA</li>'
+      + '<li>\u6210\u9577\u30ED\u30FC\u30EB\u30B7\u30DF\u30E5\u30EC\u30FC\u30B7\u30E7\u30F3</li>'
+      + '<li>\u5E55\u9593\u6210\u9577\u63D0\u6848\uFF08SAN\u5024\u81EA\u52D5\u691C\u51FA\uFF09</li>'
+      + '<li>\u30BF\u30D6\u30D5\u30A3\u30EB\u30BF\u30FC\u6A5F\u80FD</li>'
+      + '<li>\u30B9\u30C6\u30FC\u30BF\u30B9\u63DB\u7B97\u30FB\u6210\u9577\u4E0D\u53EF\u6280\u80FD\u306E\u81EA\u52D5\u9664\u5916</li>'
+      + '<li>\u30E9\u30A4\u30C8/\u30C0\u30FC\u30AF\u30C6\u30FC\u30DE\u5207\u66FF</li>'
+      + '<li>\u30ED\u30B0\u6574\u5F62\u30C4\u30FC\u30EB\u306E\u7DE8\u96C6\u6E08\u307FHTML\u306B\u3082\u5BFE\u5FDC</li></ul>';
+  }
+
+  // --- Theme Toggle ---
+
+  function initTheme() {
+    var saved = localStorage.getItem('coc-growth-theme');
+    if (saved === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      themeToggle.textContent = '\u2600';
+    }
+  }
+  initTheme();
+
+  themeToggle.addEventListener('click', function() {
+    var current = document.documentElement.getAttribute('data-theme');
+    if (current === 'dark') {
+      document.documentElement.removeAttribute('data-theme');
+      themeToggle.textContent = '\u263E';
+      localStorage.setItem('coc-growth-theme', 'light');
+    } else {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      themeToggle.textContent = '\u2600';
+      localStorage.setItem('coc-growth-theme', 'dark');
+    }
+  });
+
+  // --- File Loading ---
+
+  dropZone.addEventListener('dragover', function(e) {
+    e.preventDefault();
+    dropZone.classList.add('dragover');
+  });
+
+  dropZone.addEventListener('dragleave', function() {
+    dropZone.classList.remove('dragover');
+  });
+
+  dropZone.addEventListener('drop', function(e) {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    var files = e.dataTransfer.files;
+    if (files.length > 0) {
+      loadFile(files[0]);
+    }
+  });
+
+  fileInput.addEventListener('change', function() {
+    if (fileInput.files.length > 0) {
+      loadFile(fileInput.files[0]);
+    }
+  });
+
+  dropZone.addEventListener('click', function(e) {
+    if (e.target.tagName !== 'INPUT' && !e.target.closest('.file-btn')) {
+      fileInput.click();
+    }
+  });
+
+  function loadFile(file) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var html = e.target.result;
+      var parsed = GrowthParser.parseLog(html);
+      allRolls = parsed.rolls;
+      sanLogs = parsed.sanLogs;
+
+      if (allRolls.length === 0) {
+        alert('\u30C0\u30A4\u30B9\u30ED\u30FC\u30EB\u304C\u691C\u51FA\u3055\u308C\u307E\u305B\u3093\u3067\u3057\u305F\u3002\n\u30B3\u30B3\u30D5\u30A9\u30EA\u30A2\u306E\u30ED\u30B0HTML\u30D5\u30A1\u30A4\u30EB\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044\u3002');
+        return;
+      }
+
+      // Initialize tab filter (all enabled by default)
+      var tabs = GrowthParser.getTabs(allRolls);
+      enabledTabs = {};
+      tabs.forEach(function(t) { enabledTabs[t] = true; });
+      renderTabFilter();
+
+      showSidebar();
+      // Auto-select first character
+      var speakers = GrowthParser.getSpeakers(allRolls);
+      if (speakers.length > 0) {
+        selectCharacter(speakers[0].name);
+      }
+    };
+    reader.readAsText(file, 'UTF-8');
+  }
+
+  // --- Tab Filter ---
+
+  function renderTabFilter() {
+    var tabs = Object.keys(enabledTabs);
+    if (tabs.length <= 1) {
+      tabFilterEl.innerHTML = '';
+      return;
+    }
+
+    var html = '<span class="tab-filter-label">\u30BF\u30D6\u30D5\u30A3\u30EB\u30BF\u30FC\uFF1A</span>';
+    tabs.forEach(function(tab) {
+      var checked = enabledTabs[tab] ? 'checked' : '';
+      var disabledClass = enabledTabs[tab] ? '' : ' disabled';
+      html += '<label class="tab-filter-item' + disabledClass + '">';
+      html += '<input type="checkbox" ' + checked + ' data-tab="' + escapeHtml(tab) + '">';
+      html += escapeHtml(tab);
+      html += '</label>';
+    });
+    tabFilterEl.innerHTML = html;
+
+    // Bind events
+    var checkboxes = tabFilterEl.querySelectorAll('input[type="checkbox"]');
+    checkboxes.forEach(function(cb) {
+      cb.addEventListener('change', function() {
+        var tab = this.getAttribute('data-tab');
+        enabledTabs[tab] = this.checked;
+        // Update visual
+        var label = this.parentElement;
+        if (this.checked) {
+          label.classList.remove('disabled');
+        } else {
+          label.classList.add('disabled');
+        }
+        // Re-render current character
+        if (selectedCharacter) {
+          selectCharacter(selectedCharacter);
+        }
+      });
+    });
+  }
+
+  function getFilteredRolls() {
+    return allRolls.filter(function(r) {
+      if (!r.tab) return true; // no tab info = include
+      return enabledTabs[r.tab] !== false;
+    });
+  }
+
+  // --- Sidebar ---
+
+  function showSidebar() {
+    sidebar.classList.remove('hidden');
+    fileSection.classList.add('hidden');
+    resultSection.classList.remove('hidden');
+
+    var speakers = GrowthParser.getSpeakers(allRolls);
+    speakers.sort(function(a, b) { return a.name.localeCompare(b.name, 'ja'); });
+    sidebarCharacters.innerHTML = '';
+
+    speakers.forEach(function(speaker) {
+      var item = document.createElement('div');
+      item.className = 'sidebar-item';
+      item.setAttribute('data-name', speaker.name);
+      item.innerHTML = '<div class="char-name">' + escapeHtml(speaker.name) + '</div>' +
+        '<div class="char-meta">' + speaker.rollCount + ' \u30ED\u30FC\u30EB</div>';
+      item.addEventListener('click', function() {
+        selectCharacter(speaker.name);
+      });
+      sidebarCharacters.appendChild(item);
+    });
+
+    // File re-select button
+    var fileBtn = document.createElement('button');
+    fileBtn.className = 'sidebar-file-btn';
+    fileBtn.textContent = '\u30D5\u30A1\u30A4\u30EB\u518D\u9078\u629E';
+    fileBtn.addEventListener('click', function() {
+      sidebar.classList.add('hidden');
+      resultSection.classList.add('hidden');
+      fileSection.classList.remove('hidden');
+      fileInput.value = '';
+    });
+    sidebarCharacters.appendChild(fileBtn);
+  }
+
+  // --- Character Selection ---
+
+  function selectCharacter(name) {
+    selectedCharacter = name;
+    var filteredRolls = getFilteredRolls();
+    growthTargets = GrowthParser.getGrowthTargets(filteredRolls, name);
+
+    // Update sidebar active state
+    var items = sidebarCharacters.querySelectorAll('.sidebar-item');
+    items.forEach(function(item) {
+      if (item.getAttribute('data-name') === name) {
+        item.classList.add('active');
+      } else {
+        item.classList.remove('active');
+      }
+    });
+
+    // Update result section
+    growthResultsEl.classList.add('hidden');
+    resultTitle.textContent = escapeHtml(name) + ' \u306E\u6210\u9577\u5BFE\u8C61\u6280\u80FD';
+
+    // Detect SAN
+    var detectedSan = GrowthParser.detectSanValue(sanLogs, name);
+    if (detectedSan !== null) {
+      sanInput.value = detectedSan;
+      sanDetected.textContent = '\uFF08\u30ED\u30B0\u304B\u3089\u81EA\u52D5\u691C\u51FA\uFF09';
+    } else {
+      sanDetected.textContent = '';
+    }
+
+    renderAllRolls(name);
+    renderGrowthTargets();
+    renderSummaryCards(name);
+  }
+
+  // --- Summary Cards ---
+
+  function renderSummaryCards(characterName) {
+    var filteredRolls = getFilteredRolls();
+    var charRolls = GrowthParser.getCharacterAllRolls(filteredRolls, characterName);
+
+    var totalRolls = charRolls.length;
+    var critCount = 0;
+    var fumbleCount = 0;
+    var successCount = 0;
+
+    charRolls.forEach(function(r) {
+      if (/\u6C7A\u5B9A\u7684\u6210\u529F|\u30AF\u30EA\u30C6\u30A3\u30AB\u30EB/.test(r.resultText)) critCount++;
+      if (/\u81F4\u547D\u7684\u5931\u6557|\u30D5\u30A1\u30F3\u30D6\u30EB/.test(r.resultText)) fumbleCount++;
+      if (/\u6210\u529F|\u30B9\u30DA\u30B7\u30E3\u30EB|\u6C7A\u5B9A\u7684\u6210\u529F/.test(r.resultText)) successCount++;
+    });
+
+    var growthCount = growthTargets.length;
+
+    var html = '';
+    html += '<div class="summary-card total"><div class="card-value">' + totalRolls + '</div><div class="card-label">\u30ED\u30FC\u30EB\u6570</div></div>';
+    html += '<div class="summary-card critical"><div class="card-value">' + critCount + '</div><div class="card-label">\u30AF\u30EA\u30C6\u30A3\u30AB\u30EB</div></div>';
+    html += '<div class="summary-card fumble"><div class="card-value">' + fumbleCount + '</div><div class="card-label">\u30D5\u30A1\u30F3\u30D6\u30EB</div></div>';
+    html += '<div class="summary-card growth"><div class="card-value">' + growthCount + '</div><div class="card-label">\u6210\u9577\u5BFE\u8C61</div></div>';
+
+    summaryCardsEl.innerHTML = html;
+  }
+
+  // --- All Rolls Log ---
+
+  function renderAllRolls(characterName) {
+    var filteredRolls = getFilteredRolls();
+    var charRolls = GrowthParser.getCharacterAllRolls(filteredRolls, characterName);
+
+    // Count criticals and fumbles
+    var critCount = 0;
+    var fumbleCount = 0;
+    charRolls.forEach(function(r) {
+      if (/\u6C7A\u5B9A\u7684\u6210\u529F|\u30AF\u30EA\u30C6\u30A3\u30AB\u30EB/.test(r.resultText)) critCount++;
+      if (/\u81F4\u547D\u7684\u5931\u6557|\u30D5\u30A1\u30F3\u30D6\u30EB/.test(r.resultText)) fumbleCount++;
+    });
+
+    var summaryText = '\u5168\u30ED\u30B0\u4E00\u89A7\uFF08' + charRolls.length + '\u4EF6';
+    if (critCount > 0 || fumbleCount > 0) {
+      summaryText += '\uFF5C\u30AF\u30EA\u30C6\u30A3\u30AB\u30EB ' + critCount + ' / \u30D5\u30A1\u30F3\u30D6\u30EB ' + fumbleCount;
+    }
+    summaryText += '\uFF09';
+    allRollsSummary.textContent = summaryText;
+
+    if (charRolls.length === 0) {
+      allRollsList.innerHTML = '<div style="padding:8px;color:var(--text-muted);">\u30ED\u30FC\u30EB\u304C\u3042\u308A\u307E\u305B\u3093</div>';
+      return;
+    }
+
+    var html = '';
+    charRolls.forEach(function(r) {
+      var isCritical = /\u6C7A\u5B9A\u7684\u6210\u529F|\u30AF\u30EA\u30C6\u30A3\u30AB\u30EB/.test(r.resultText);
+      var isFumble = /\u81F4\u547D\u7684\u5931\u6557|\u30D5\u30A1\u30F3\u30D6\u30EB/.test(r.resultText);
+      var isExact = !isCritical && !isFumble && r.rolledValue === r.targetValue && /\u6210\u529F|\u30B9\u30DA\u30B7\u30E3\u30EB/.test(r.resultText);
+      var isInitial = !isCritical && !isFumble && !isExact && GrowthParser.isInitialValueSuccess(r);
+      var isSuccess = /\u6210\u529F|\u30B9\u30DA\u30B7\u30E3\u30EB|\u6C7A\u5B9A\u7684\u6210\u529F/.test(r.resultText);
+
+      var rowClass = 'roll-log-item';
+      if (isCritical) rowClass += ' roll-highlight-critical';
+      else if (isFumble) rowClass += ' roll-highlight-fumble';
+      else if (isExact) rowClass += ' roll-highlight-exact';
+      else if (isInitial) rowClass += ' roll-highlight-initial';
+
+      var resultClass = isSuccess ? 'success' : 'fail';
+
+      html += '<div class="' + rowClass + '">';
+      html += '<span class="roll-log-skill">' + escapeHtml(r.skillName) + '</span>';
+      html += '<span class="roll-log-value">' + r.targetValue + '</span>';
+      html += '<span class="roll-log-rolled">' + r.rolledValue + '</span>';
+      html += '<span class="roll-log-result ' + resultClass + '">' + escapeHtml(r.resultText) + '</span>';
+
+      // Badge for special results
+      if (isCritical) html += '<span class="badge critical">\u30AF\u30EA\u30C6\u30A3\u30AB\u30EB</span>';
+      else if (isFumble) html += '<span class="badge fumble">\u30D5\u30A1\u30F3\u30D6\u30EB</span>';
+      else if (isExact) html += '<span class="badge exact">\u3061\u3087\u3046\u3069</span>';
+      else if (isInitial) html += '<span class="badge initial">\u521D\u671F\u5024</span>';
+
+      html += '</div>';
+    });
+    allRollsList.innerHTML = html;
+  }
+
+  // --- Growth Targets ---
+
+  function renderGrowthTargets() {
+    if (growthTargets.length === 0) {
+      growthTargetsEl.innerHTML = '<div class="no-targets">' +
+        '<p>\u6210\u9577\u5BFE\u8C61\u306E\u6280\u80FD\u304C\u3042\u308A\u307E\u305B\u3093</p>' +
+        '<p class="help-text">\u30AF\u30EA\u30C6\u30A3\u30AB\u30EB\u30FB\u30D5\u30A1\u30F3\u30D6\u30EB\u30FB\u6280\u80FD\u5024\u3061\u3087\u3046\u3069\u6210\u529F\u30FB\u521D\u671F\u5024\u6210\u529F\u304C\u691C\u51FA\u3055\u308C\u307E\u305B\u3093\u3067\u3057\u305F</p>' +
+        '</div>';
+      rollAllBtn.style.display = 'none';
+      return;
+    }
+
+    rollAllBtn.style.display = '';
+
+    var html = '<table class="target-table">';
+    html += '<thead><tr><th>\u6280\u80FD\u540D</th><th>\u6280\u80FD\u5024</th><th>\u51FA\u76EE</th><th>\u7D50\u679C</th><th>\u7406\u7531</th></tr></thead>';
+    html += '<tbody>';
+
+    growthTargets.forEach(function(target) {
+      var reasonBadge = getReasonBadge(target.reason);
+      html += '<tr>';
+      html += '<td class="skill-name">' + escapeHtml(target.skillName) + (target.hits && target.hits.length > 1 ? ' <span class="hit-count">(' + target.hits.length + '\u56DE)</span>' : '') + '</td>';
+      html += '<td>' + target.targetValue + '</td>';
+      html += '<td>' + target.rolledValue + '</td>';
+      html += '<td>' + escapeHtml(target.resultText) + '</td>';
+      html += '<td>' + reasonBadge + '</td>';
+      html += '</tr>';
+      // Show additional hits as sub-rows
+      if (target.hits && target.hits.length > 1) {
+        for (var i = 1; i < target.hits.length; i++) {
+          var hit = target.hits[i];
+          html += '<tr class="sub-row">';
+          html += '<td></td>';
+          html += '<td>' + hit.targetValue + '</td>';
+          html += '<td>' + hit.rolledValue + '</td>';
+          html += '<td>' + escapeHtml(hit.resultText) + '</td>';
+          html += '<td>' + getReasonBadge(hit.reason) + '</td>';
+          html += '</tr>';
+        }
+      }
+    });
+
+    html += '</tbody></table>';
+    growthTargetsEl.innerHTML = html;
+  }
+
+  function getReasonBadge(reason) {
+    switch (reason) {
+      case 'critical':
+        return '<span class="badge critical">\u6C7A\u5B9A\u7684\u6210\u529F</span>';
+      case 'fumble':
+        return '<span class="badge fumble">\u81F4\u547D\u7684\u5931\u6557</span>';
+      case 'exact':
+        return '<span class="badge exact">\u3061\u3087\u3046\u3069</span>';
+      case 'initial':
+        return '<span class="badge initial">\u521D\u671F\u5024</span>';
+      default:
+        return '';
+    }
+  }
+
+  // --- Growth Roll ---
+
+  rollAllBtn.addEventListener('click', function() {
+    var results = [];
+    growthTargets.forEach(function(target) {
+      results.push(GrowthParser.rollGrowth(target));
+    });
+    renderGrowthResults(results);
+  });
+
+  function renderGrowthResults(results) {
+    growthResultsEl.classList.remove('hidden');
+    growthResultsEl.innerHTML = '';
+
+    var html = '<h3>\u6210\u9577\u30ED\u30FC\u30EB\u7D50\u679C</h3>';
+
+    var totalGrowth = 0;
+    var grewCount = 0;
+
+    results.forEach(function(r) {
+      var cardClass = r.skillFailed ? 'grew' : 'no-grow';
+      html += '<div class="result-card ' + cardClass + '">';
+      html += '<div class="result-left">';
+      html += '<div class="result-skill">' + escapeHtml(r.skillName) + ' <span class="result-skill-value">(\u6280\u80FD\u5024: ' + r.targetValue + ')</span></div>';
+      html += '<div class="result-roll-detail">';
+      html += '<span class="result-roll-label">\u6280\u80FD\u5024:</span> <span class="result-roll-num">' + r.targetValue + '</span>';
+      html += ' <span class="result-vs">/ \u51FA\u76EE: ' + r.skillRoll + '</span>';
+      html += ' <span class="result-judge ' + (r.skillFailed ? 'judge-fail' : 'judge-success') + '">';
+      html += r.skillFailed ? '\u2192 \u5931\u6557\uFF08\u6210\u9577\u53EF\u80FD\uFF09' : '\u2192 \u6210\u529F\uFF08\u6210\u9577\u306A\u3057\uFF09';
+      html += '</span>';
+      html += '</div>';
+      html += '</div>';
+      html += '<div class="result-outcome">';
+      if (r.skillFailed) {
+        html += '<div class="grew-text">+' + r.growth + '</div>';
+        html += '<div class="result-detail">' + r.targetValue + ' \u2192 ' + r.newValue + '</div>';
+        totalGrowth += r.growth;
+        grewCount++;
+      } else {
+        html += '<div class="no-grow-text">\u6210\u9577\u306A\u3057</div>';
+      }
+      html += '</div>';
+      html += '</div>';
+    });
+
+    html += '<div class="result-summary">';
+    html += '<h4>\u307E\u3068\u3081</h4>';
+    html += '<p>' + results.length + '\u6280\u80FD\u4E2D ' + grewCount + '\u6280\u80FD\u304C\u6210\u9577\uFF08\u5408\u8A08 +' + totalGrowth + '\uFF09</p>';
+    html += '</div>';
+
+    html += '<div class="action-bar">';
+    html += '<button class="btn btn-secondary" id="reroll-btn">\u3082\u3046\u4E00\u5EA6\u632F\u308A\u76F4\u3059</button>';
+    html += '</div>';
+
+    growthResultsEl.innerHTML = html;
+
+    document.getElementById('reroll-btn').addEventListener('click', function() {
+      var newResults = [];
+      growthTargets.forEach(function(target) {
+        newResults.push(GrowthParser.rollGrowth(target));
+      });
+      renderGrowthResults(newResults);
+    });
+
+    growthResultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // --- Intermission Growth ---
+
+  intermissionBtn.addEventListener('click', function() {
+    var sanValue = parseInt(sanInput.value);
+    if (isNaN(sanValue) || sanValue < 0 || sanValue > 99) {
+      alert('SAN\u5024\u306F0\uFF5E99\u306E\u7BC4\u56F2\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044\u3002');
+      return;
+    }
+
+    var info = GrowthParser.getIntermissionGrowth(sanValue);
+    renderIntermission(info);
+  });
+
+  function renderIntermission(info) {
+    intermissionResult.classList.remove('hidden');
+
+    var html = '<h4>\u5E55\u9593\u6210\u9577\u63D0\u6848</h4>';
+    html += '<p>' + info.description + '</p>';
+
+    if (info.slots > 0) {
+      html += '<div class="intermission-slots">';
+      for (var i = 0; i < info.slots; i++) {
+        html += '<div class="slot-row">';
+        html += '<label>\u6280\u80FD' + (i + 1) + '\uFF1A</label>';
+        html += '<input type="text" class="intermission-skill-name" placeholder="\u6280\u80FD\u540D" data-slot="' + i + '">';
+        html += '<input type="number" class="intermission-skill-value" placeholder="\u6280\u80FD\u5024" min="1" max="99" data-slot="' + i + '">';
+        html += '</div>';
+      }
+      html += '<div class="action-bar intermission-roll-btn">';
+      html += '<button class="btn btn-success" id="roll-intermission-btn">\u5E55\u9593\u6210\u9577\u30ED\u30FC\u30EB\u3092\u5B9F\u884C</button>';
+      html += '</div>';
+      html += '<div id="intermission-roll-results"></div>';
+      html += '</div>';
+    }
+
+    intermissionResult.innerHTML = html;
+
+    if (info.slots > 0) {
+      document.getElementById('roll-intermission-btn').addEventListener('click', function() {
+        rollIntermission(info.slots);
+      });
+    }
+  }
+
+  function rollIntermission(slots) {
+    var resultsEl = document.getElementById('intermission-roll-results');
+    var names = document.querySelectorAll('.intermission-skill-name');
+    var values = document.querySelectorAll('.intermission-skill-value');
+
+    var html = '';
+    for (var i = 0; i < slots; i++) {
+      var skillName = names[i].value.trim() || ('\u6280\u80FD' + (i + 1));
+      var skillValue = parseInt(values[i].value);
+
+      if (isNaN(skillValue) || skillValue < 1 || skillValue > 99) {
+        html += '<div class="result-card no-grow">';
+        html += '<div><div class="result-skill">' + escapeHtml(skillName) + '</div>';
+        html += '<div class="result-detail">\u6280\u80FD\u5024\u30921\uFF5E99\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044</div></div>';
+        html += '</div>';
+        continue;
+      }
+
+      var result = GrowthParser.rollIntermissionGrowth(skillValue);
+      var cardClass = result.skillFailed ? 'grew' : 'no-grow';
+
+      html += '<div class="result-card ' + cardClass + '">';
+      html += '<div>';
+      html += '<div class="result-skill">' + escapeHtml(skillName) + '</div>';
+      html += '<div class="result-detail">';
+      html += '\u6280\u80FD\u30ED\u30FC\u30EB: ' + result.skillRoll + ' / ' + skillValue;
+      html += result.skillFailed ? ' \u2192 \u5931\u6557\uFF08\u6210\u9577\u53EF\u80FD\uFF09' : ' \u2192 \u6210\u529F\uFF08\u6210\u9577\u306A\u3057\uFF09';
+      html += '</div>';
+      html += '</div>';
+      html += '<div class="result-outcome">';
+      if (result.skillFailed) {
+        html += '<div class="grew-text">+' + result.growth + '</div>';
+        html += '<div class="result-detail">' + skillValue + ' \u2192 ' + result.newValue + '</div>';
+      } else {
+        html += '<div class="no-grow-text">\u6210\u9577\u306A\u3057</div>';
+      }
+      html += '</div>';
+      html += '</div>';
+    }
+
+    resultsEl.innerHTML = html;
+  }
+
+  // --- Utility ---
+
+  function escapeHtml(str) {
+    var div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+})();
+
+</script>
+</body>
+</html>

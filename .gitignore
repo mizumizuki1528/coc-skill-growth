@@ -1,0 +1,6 @@
+# Local only - do not push
+dist/
+deploy/
+*.md
+!README.md
+ì‹ÆƒƒO.md

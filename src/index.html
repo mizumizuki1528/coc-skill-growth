@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CoC Skill Growth Tool</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-layout">
+  <!-- Sidebar -->
+  <aside id="sidebar" class="sidebar hidden">
+    <div class="sidebar-header">
+      <h3 id="sidebar-title">Characters</h3>
+      <button id="theme-toggle" class="theme-toggle">&#9790;</button>
+    </div>
+    <div id="sidebar-characters" class="sidebar-characters"></div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main-content">
+    <header class="app-header">
+      <div class="header-top">
+        <h1>CoC Skill Growth Tool</h1>
+        <div class="header-buttons">
+          <button id="btn-help" class="header-btn" title="Help">?</button>
+          <button id="btn-changelog" class="header-btn" title="Changelog">!</button>
+        </div>
+      </div>
+      <p class="subtitle">Auto-detect skill growth targets from CCFOLIA logs</p>
+    </header>
+
+    <!-- File load -->
+    <section id="file-section" class="section">
+      <div class="drop-zone" id="drop-zone">
+        <p class="drop-text">Drop CCFOLIA log HTML here</p>
+        <p class="drop-sub">or</p>
+        <label class="file-btn">
+          Select file
+          <input type="file" id="file-input" accept=".html" hidden>
+        </label>
+        <p class="drop-hint">Formatted HTML from log formatter is also supported</p>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section id="result-section" class="section hidden">
+      <div class="result-header">
+        <h2 id="result-title">Growth Targets</h2>
+      </div>
+
+      <!-- Tab filter -->
+      <div id="tab-filter" class="tab-filter"></div>
+
+      <!-- Summary cards -->
+      <div id="summary-cards" class="summary-cards"></div>
+
+      <!-- All rolls log -->
+      <details id="all-rolls-section" class="all-rolls-section">
+        <summary id="all-rolls-summary">All Rolls</summary>
+        <div id="all-rolls-list" class="all-rolls-list"></div>
+      </details>
+
+      <div class="rules-box">
+        <h3>Growth Roll Conditions</h3>
+        <ul>
+          <li><span class="badge critical">Critical</span> Critical success</li>
+          <li><span class="badge fumble">Fumble</span> Fumble</li>
+          <li><span class="badge exact">Exact</span> Exact skill value success</li>
+          <li><span class="badge initial">Initial</span> Initial value success</li>
+        </ul>
+      </div>
+
+      <!-- Growth target table -->
+      <div id="growth-targets" class="growth-targets"></div>
+
+      <!-- Roll button -->
+      <div class="action-bar">
+        <button id="roll-all-btn" class="btn btn-primary">Roll all growth checks</button>
+      </div>
+
+      <!-- Growth results -->
+      <div id="growth-results" class="growth-results hidden"></div>
+
+      <!-- Intermission growth -->
+      <section id="intermission-section" class="intermission-section">
+        <h2>Intermission Growth</h2>
+        <div class="san-input-group">
+          <label for="san-input">Current SAN:</label>
+          <input type="number" id="san-input" min="1" max="99" value="50" class="san-input">
+          <span id="san-detected" class="san-detected"></span>
+          <button id="intermission-btn" class="btn btn-primary">Suggest</button>
+        </div>
+        <div id="intermission-result" class="intermission-result hidden"></div>
+      </section>
+    </section>
+
+    <!-- Help Modal -->
+    <div id="help-modal" class="modal hidden">
+      <div class="modal-content">
+        <button class="modal-close" id="help-close">&times;</button>
+        <h3 id="help-title">How to Use</h3>
+        <div id="help-body" class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Changelog Modal -->
+    <div id="changelog-modal" class="modal hidden">
+      <div class="modal-content">
+        <button class="modal-close" id="changelog-close">&times;</button>
+        <h3 id="changelog-title">Changelog</h3>
+        <div id="changelog-body" class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <span>v1.0</span>
+    </footer>
+  </main>
+</div>
+
+<script src="growth-parser.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
